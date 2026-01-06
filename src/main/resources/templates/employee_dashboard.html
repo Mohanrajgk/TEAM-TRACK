@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8 min-h-screen">
+
+    <!-- Header -->
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h1 class="text-2xl font-bold text-indigo-700 mb-4">
+            Welcome, 
+            <span th:if="${user != null}" th:text="${user.username}">Employee</span>!
+        </h1>
+		<a th:href="@{/employee/rankings}" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+		    View Employee Rankings
+		</a>
+
+		<!-- ✅Task  Status Messages -->
+
+		<div th:if="${success}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-4">
+			    <p th:text="${success}">Task status updated successfully!</p>
+			</div>
+			<div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 mb-4 rounded">
+			    <p th:text="${error}">Something went wrong.</p>
+			</div>
+
+        <!-- Task Table -->
+        <div class="overflow-x-auto mt-4">
+            <table class="min-w-full table-auto border-collapse border border-gray-300">
+                <thead class="bg-indigo-600 text-white">
+                    <tr>
+                        <th class="border px-4 py-2 text-left">Task ID</th>
+                        <th class="border px-4 py-2 text-left">Title</th>
+                        <th class="border px-4 py-2 text-left">Description</th>
+                        <th class="border px-4 py-2 text-left">Status</th>
+                        <th class="border px-4 py-2 text-left">Rating</th>
+                    </tr>
+                </thead>
+                <tbody th:if="${tasks != null}">
+					<tr th:each="task : ${tasks}" class="bg-white hover:bg-gray-100">
+					    <td class="border px-4 py-2" th:text="${task.id}">1</td>
+					    <td class="border px-4 py-2" th:text="${task.title}">Task Title</td>
+					    <td class="border px-4 py-2" th:text="${task.description}">Description</td>
+					    
+					    <!-- Task Status Form -->
+					    <td class="border px-4 py-2">
+					        <form th:action="@{/employee/update-status}" method="post" class="flex gap-2 items-center">
+					            <input type="hidden" name="taskId" th:value="${task.id}" />
+					            <select name="status" class="border rounded px-2 py-1">
+					                <option value="COMPLETED" th:selected="${task.status.name() == 'COMPLETED'}">Completed</option>
+					                <option value="IN_PROGRESS" th:selected="${task.status.name() == 'IN_PROGRESS'}">In Progress</option>
+					                <option value="PENDING" th:selected="${task.status.name() == 'PENDING'}">Pending</option>
+					            </select>
+					            <button type="submit" class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600">
+					                Submit
+					            </button>
+					        </form>
+					    </td>
+
+					    <!-- Task Rating -->
+					    <td class="border px-4 py-2" th:text="${task.rating != null ? task.rating : 'N/A'}">N/A</td>
+					</tr>
+
+	             </tbody>
+                <tbody th:if="${tasks == null or #lists.isEmpty(tasks)}">
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-gray-500">
+                            No tasks assigned.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+  
+	
+        <!-- Logout Button -->
+        <div class="mt-6 text-right">
+            <a th:href="@{/logout}" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                Logout
+            </a>
+        </div>
+    </div>
+	<!-- ✅ JavaScript Alert for One-Time Flash Messages -->
+	<script th:inline="javascript" th:if="${success}">
+	    alert([[$,{success}]]);
+	</script>
+
+	<script th:inline="javascript" th:if="${error}">
+	    alert([[$,{error}]]);
+	</script>
+
+	<!-- ✅ INSIDE BODY 
+	<div th:if="${success}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-4">
+	    <p th:text="${success}">Task status updated successfully!</p>
+	</div>
+	<div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 mb-4 rounded">
+	    <p th:text="${error}">Something went wrong.</p>
+	</div>  
+
+	✅ JavaScript Alert for One-Time Popup 
+	<script  th:inline="javascript" th:if="${success}">
+	    alert([[${success}]]);
+	</script> -->
+</body>
+</html>

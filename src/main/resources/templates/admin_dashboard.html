@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+    <div class="max-w-6xl mx-auto bg-white shadow-lg rounded-lg p-6">
+        <h1 class="text-3xl font-bold text-indigo-700 mb-6 text-center">Admin Dashboard</h1>
+
+		<div class="flex justify-center gap-4 my-6">
+		    <a th:href="@{/admin/employees}" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+		        View All Employees
+		    </a>
+		    <a th:href="@{/admin/logged-in-today}" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+		        Logged in Today
+		    </a>
+			<a th:href="@{/admin/rankings}" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+			    View Employee Rankings
+			</a>
+			<a th:href="@{/admin/approvals}" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
+			        Review Pending Approvals
+			    </a>
+		</div>
+<!--Employee table-->
+		<h2 class="text-xl font-bold text-indigo-700 text-center mb-4" th:text="${title} ?: 'Admin Dashboard'">Employees</h2>
+
+		<table class="min-w-full table-auto border border-gray-300">
+		    <thead class="bg-indigo-600 text-white">
+		        <tr>
+		            <th class="px-4 py-2 border">ID</th>
+		            <th class="px-4 py-2 border">Username</th>
+		            <th class="px-4 py-2 border">Role</th>
+		            <th class="px-4 py-2 border">Last Login</th>
+					<th class="px-6 py-3 text-left text-sm font-semibold">Overall Rating</th>
+					<th class="px-4 py-2 border">Tasks List</th>
+
+
+		        </tr>
+		    </thead>
+		    <tbody>
+		        <tr th:each="emp : ${employees}">
+		            <td class="px-4 py-2 border" th:text="${emp.id}">1</td>
+		            <td class="px-4 py-2 border" th:text="${emp.username}">username</td>
+		            <td class="px-4 py-2 border" th:text="${emp.role}">EMPLOYEE</td>
+		            <td class="px-4 py-2 border" th:text="${emp.lastLogin != null ? #dates.format(emp.lastLogin, 'yyyy-MM-dd HH:mm') : 'Never'}">login</td>
+				<!--	<td class="px-6 py-4 text-sm" th:text="${emp.rating != null ? emp.rating : 'N/A'}">5</td>  
+					<td class="px-6 py-4 text-sm" 
+					    th:text="${emp.averageRating != null ? #numbers.formatDecimal(emp.averageRating, 1, 2) : 'N/A'}">
+					    5.00
+					</td> -->
+					<td class="px-6 py-4 text-sm" th:text="${emp.overallRating != null ? emp.overallRating : 'N/A'}">12</td>
+
+					
+					<!-- Link to view tasks for each employee -->
+					<td class="px-4 py-2 border">
+					    <a th:href="@{'/admin/view-tasks/' + ${emp.id}}"
+					       class="text-indigo-600 hover:underline">
+					        View Tasks
+					    </a>
+					</td>
+
+		        </tr>
+		    </tbody>
+		</table>
+
+        </div>
+		
+	
+		<!-- Task Status Table -->
+		<div class="mt-10">
+		    <h2 class="text-xl font-bold text-indigo-700 mb-4">Employee Task Status</h2>
+		    <div class="overflow-x-auto">
+		        <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+		            <thead class="bg-indigo-500 text-white">
+		                <tr>
+		                    <th class="px-6 py-3 text-left text-sm font-semibold">Employee</th>
+		                    <th class="px-6 py-3 text-left text-sm font-semibold">Task Title</th>
+		                    <th class="px-6 py-3 text-left text-sm font-semibold">Description</th>
+		                    <th class="px-6 py-3 text-left text-sm font-semibold">Status</th>
+							<th class="px-6 py-3 text-left text-sm font-semibold">Ratings</th>
+
+		                </tr>
+		            </thead>
+		            <tbody class="bg-white divide-y divide-gray-200" th:if="${tasks != null}">
+		                <tr th:each="task : ${tasks}">
+		                    <td class="px-6 py-4 text-sm" th:text="${task.assignedTo.username}">employee</td>
+		                    <td class="px-6 py-4 text-sm" th:text="${task.title}">Task title</td>
+		                    <td class="px-6 py-4 text-sm" th:text="${task.description}">Description</td>
+							<td class="px-6 py-4 text-sm" th:text="${task.status}">DEBUG STATUS</td>
+
+							<!-- Ratings Column -->
+							   <td class="px-6 py-4 text-sm">
+							       <div th:if="${task.status.name() == 'APPROVED'}">
+							           <form th:action="@{/admin/rate-task}" method="post" class="flex items-center">
+							               <input type="hidden" name="taskId" th:value="${task.id}" />
+							               <select name="rating" class="border rounded px-2 py-1" required>
+							                   <option value="1">1 ⭐</option>
+							                   <option value="2">2 ⭐</option>
+							                   <option value="3">3 ⭐</option>
+							                   <option value="4">4 ⭐</option>
+							                   <option value="5">5 ⭐</option>
+							               </select>
+							               <button type="submit" class="ml-2 bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 text-sm">
+							                   Rate
+							               </button>
+							           </form>
+							       </div>
+
+							       <div th:if="${task.status.name() != 'APPROVED'}" class="text-gray-500">
+							           Awaiting Approval
+							       </div>
+							
+							</td>
+			
+				      </tr>
+		            </tbody>
+		        </table>
+		    </div>
+		</div>
+
+		
+		<div class="text-center mt-4">
+		    <a th:href="@{/admin/assign-task}" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+		        Assign New Task
+		    </a>
+		</div>
+
+        <!-- Logout Link -->
+        <div class="mt-6 text-center">
+            <a th:href="@{/logout}" class="inline-block bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                Logout
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 
+<div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-indigo-600 text-white">
+            <tr>
+                <th class="px-6 py-3 text-left text-sm font-semibold">ID</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold">Username</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold">Role</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold">Rating</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200" th:if="${employees != null}">
+            <tr th:each="employee : ${employees}">
+                <td class="px-6 py-4 text-sm" th:text="${employee.id}">1</td>
+                <td class="px-6 py-4 text-sm" th:text="${employee.username}">username</td>
+                <td class="px-6 py-4 text-sm" th:text="${employee.role}">EMPLOYEE</td>
+                <td class="px-6 py-4 text-sm" th:text="${employee.rating != null ? employee.rating : 'N/A'}">5</td>
+			
+            </tr>
+        </tbody>
+    </table>  -->
